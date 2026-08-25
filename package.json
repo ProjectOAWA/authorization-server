@@ -9,6 +9,7 @@
     "test:coverage": "vitest run --coverage --run",
     "start": "pnpm dev",
     "build": "node esbuild.config.js",
+    "typecheck": "tsc --noEmit",
     "dev": "tsx watch src/index.ts",
     "analyze": "pnpm build --analyze && pnpm analyze:convert && pnpm analyze:display",
     "analyze:display": "npx @rnx-kit/esbuild-bundle-analyzer analyze ../build/artifacts/backend.metafile.json --show-duplicates",

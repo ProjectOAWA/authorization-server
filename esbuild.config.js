@@ -1,4 +1,5 @@
 import { build } from "esbuild";
+import fs from "node:fs";
 
 /** Export metafile when this flag is set */
 const isAnalyzeFlagSet = process.argv.includes("--analyze");
@@ -18,20 +19,17 @@ build({
 	sourcemap: false,
 	minify: false,
 	metafile: isAnalyzeFlagSet,
-	// plugins: [
-	// 	esbuildPluginAnalyzer({
-	// 		// summaryOnly: true, // only show total + per-dep size
-	// 		json: true // to generate a report.json too
-	// 	})
-	// ]
 })
 .then(result => {
 	if(!isAnalyzeFlagSet) return;
 
 	// Save the metafile
-	const fs = require('fs');
+	fs.mkdirSync('./build/artifacts', { recursive: true });
 	fs.writeFileSync('./build/artifacts/backend.metafile.json', JSON.stringify(result.metafile));
 	console.log("✅ Exported metafile")
 })
 .then(() => console.log("✅ Build succeeded"))
-.catch((error) => console.log(`❌ Build failed: ${error}`))
+.catch((error) => {
+	console.error(`❌ Build failed: ${error}`);
+	process.exit(1);
+})

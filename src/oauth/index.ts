@@ -9,7 +9,8 @@ import * as session from "./session";
 import * as validate from "./validate";
 
 // OAuth 2.1 authorization endpoint
-export const endpoint = process.env.OAUTH_ENDPOINT || "/authorize";
+export const auth_endpoint = process.env.OAUTH_AUTHORIZATION_ENDPOINT || "/authorize";
+export const token_endpoint = process.env.OAUTH_TOKEN_ENDPOINT || "/token";
 
 export const OAuth = {
     ...validate,
@@ -19,6 +20,9 @@ export const OAuth = {
         link: link.linkState,
     },
     require: link.linkState,
-    endpoint: endpoint
+    endpoints: {
+        auth: auth_endpoint,
+        token: token_endpoint,
+    }
 };
 export default OAuth;

@@ -22,5 +22,6 @@ RUN apk add --no-cache nodejs
 WORKDIR /usr/app
 
 COPY --from=builder /app/build .
+COPY static static
 
 CMD ["node", "index.js"]

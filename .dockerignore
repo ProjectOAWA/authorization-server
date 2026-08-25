@@ -2,3 +2,8 @@ Dockerfile
 node_modules
 README.md
 .git*
+# Local build output must not leak into the image; the builder stage produces
+# its own. Without this, stale content-hashed assets from a developer's disk
+# ship alongside the real ones.
+build
+coverage

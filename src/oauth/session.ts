@@ -4,7 +4,6 @@ import { NextFunction, Request, Response } from "express";
 import { ValidatedRequest } from "./validate";
 // import { debugPrint } from "./helpers";
 import chalk from "chalk";
-import { endpoint } from "@oauth";
 
 // TODO: In production, consider using a cache for a distributed system
 const sessions = new Map<UUID, Session>();
@@ -53,20 +52,32 @@ function removeSession(id: UUID, timeout: boolean = false) {
  */
 export function startSession(req: Request, res: Response, next: NextFunction) {
     const oauth = (req as ValidatedRequest).oauth;
+
+    // First-party mode: the login page renders without an authorization
+    // request, so there is nothing to persist. Keeps the route chain uniform.
+    if (!oauth) return next();
+
     const sessionID = makeSession(oauth);
     const now = Date.now();
     const maxAge = 300000;  // Valid for 5 minutes
-    
-    (req as any).sessionID = sessionID;
-    
+
     res.cookie('oauth_request_id', sessionID, {
         expires: new Date(now + maxAge),
         maxAge: maxAge,
         secure: true,
         httpOnly: true,
+        // Safe despite the cross-site arrival: a Strict cookie set during a
+        // cross-site *navigation* is still stored, and still sent on the login
+        // page's own same-site fetches.
         sameSite: "strict",
-        domain: process.env.DOMAIN,
-        path: endpoint,
+        // Compose sets HOST_DOMAIN, not DOMAIN. Leaving this undefined is the
+        // safer outcome anyway — an absent Domain yields a host-only cookie
+        // rather than one shared with every subdomain.
+        domain: process.env.HOST_DOMAIN || undefined,
+        // Must be '/', not the authorization endpoint: the login page posts to
+        // /webauthn/* and /user/*, and a cookie scoped to /authorize is never
+        // sent to those, so linkState would reject every request as stale.
+        path: '/',
         partitioned: true, // Isolated per top-level site
         priority: "high",
     });

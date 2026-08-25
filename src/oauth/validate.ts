@@ -30,6 +30,19 @@ export function validate(req: Request, res: Response, next: NextFunction) {
 
     // TODO: Global loglevels/proper audit and logging
     console.log(chalk.green("✅ Valid OAuth parameters"));
-    
+
     return next();
+}
+
+/**
+ * Validate OAuth parameters only when some were supplied.
+ *
+ * A bare GET of the authorization endpoint renders the first-party login page
+ * with no OAuth session, leaving req.oauth undefined. Any query parameters at
+ * all mean the caller intended an authorization request, so they go through
+ * full validation and a partial or malformed set still yields 400.
+ */
+export function validateOptional(req: Request, res: Response, next: NextFunction) {
+    if (Object.keys(req.query).length === 0) return next();
+    return validate(req, res, next);
 }
