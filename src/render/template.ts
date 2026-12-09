@@ -16,5 +16,4 @@ if (tail === undefined) console.warn(`static/index.html is missing placeholder: 
  */
 const encode = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
 
-export const render = (data: unknown) =>
-    `${head}<script id="bootstrap" type="application/json">${encode(data)}</script>${tail}`;
+export const render = (data: unknown) => `${head}<script id="bootstrap" type="application/json">${encode(data)}</script>${tail}`;

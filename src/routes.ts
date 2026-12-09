@@ -26,6 +26,7 @@ export function register(app: Express) {
 
     // First-party user login & registration
     app.get("/login", [linkStateOptional, renderLoginPage]);
+    // app.post("/user/login", []); // -> Check if user exists
 
     // TODO: Use sessions to prevent leaking information about ongoing registrations
     app.post("/user/register/start", [start])
